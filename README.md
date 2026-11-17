@@ -1,73 +1,84 @@
-# Bellabeat / Fitbit Fitness Data Analytics — Case Study
+# Bellabeat / Fitbit Fitness Data Analytics
 
-A ready-to-run data analytics project built on the Fitabase Fitbit tracker
-export (`4.12.16` – `5.12.16`, 30 users). Set up to open directly in VS Code.
+A data analytics case study using the Fitabase Fitbit tracker export covering **12 April 2016 to 12 May 2016** and data from **30 users**. The repository focuses on reproducible data cleaning and provides a notebook starting point for exploratory analysis.
 
-## Project structure
+## Project objectives
 
+- Prepare the raw tracker exports for analysis.
+- Standardise date and time fields.
+- Identify duplicate records and high-missingness columns.
+- Create cleaned files for downstream exploration.
+- Use the prepared data to investigate activity, sleep and fitness-tracking patterns.
+
+## Repository structure
+
+```text
+data/
+├── raw/          Original CSV exports
+└── cleaned/      Cleaned CSV files
+scripts/
+└── clean_data.py
+notebooks/
+└── analysis.ipynb
+outputs/          Space for charts and exported results
+requirements.txt
 ```
-project/
-├── data/
-│   ├── raw/        original CSVs, exactly as exported (untouched)
-│   └── cleaned/    same 18 files after cleaning (see below)
-├── scripts/
-│   └── clean_data.py   cleans data/raw -> data/cleaned
-├── notebooks/
-│   └── analysis.ipynb  starter EDA notebook (loads the cleaned data)
-├── outputs/         put charts / exported results here
-├── requirements.txt
-└── README.md
-```
 
-## What the cleaning step does (`scripts/clean_data.py`)
+## Data cleaning
 
-| Step | Detail |
+The cleaning script, `scripts/clean_data.py`, performs the documented preparation steps:
+
+| Area | Treatment |
 |---|---|
-| Duplicates | Exact duplicate rows dropped (found in `minuteSleep_merged.csv` — 543 rows, and `sleepDay_merged.csv` — 3 rows) |
-| Nulls | `weightLogInfo_merged.csv` had a `Fat` column that was **97% empty** (65 of 67 rows) — the column is dropped rather than deleting nearly the whole file. All other files had **0 null values** in the raw export. |
-| Dates | Every date/time column is parsed into a proper `datetime` type instead of being left as text, and any row where a date fails to parse is dropped. |
+| Duplicate records | Removes exact duplicates found in the minute-sleep and sleep-day exports |
+| Missing values | Drops the `Fat` column from `weightLogInfo_merged.csv` because 65 of 67 values are missing |
+| Date and time fields | Parses date/time columns into datetime values and drops rows with invalid dates |
 
-Re-run it any time with:
+The raw exports are kept separately from the cleaned outputs.
+
+## Run locally
+
+### 1. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+On Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 2. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Generate cleaned data
 
 ```bash
 python scripts/clean_data.py
 ```
 
-or clean just specific files:
+You can also pass specific CSV filenames to clean selected files.
 
-```bash
-python scripts/clean_data.py dailyActivity_merged.csv sleepDay_merged.csv
-```
+### 4. Explore the data
 
-## Setup (VS Code)
+Open `notebooks/analysis.ipynb` in Jupyter or VS Code and select the project environment as the notebook kernel.
 
-1. Open this folder in VS Code (`File -> Open Folder...`).
-2. Create a virtual environment (recommended):
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate   # on Windows: .venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Select the `.venv` interpreter in VS Code (bottom-right corner, or
-   `Ctrl+Shift+P` → "Python: Select Interpreter").
-5. Open `notebooks/analysis.ipynb` and run the cells, or work straight from
-   `data/cleaned/*.csv` in your own script.
+## Technology
 
-## Data files (in `data/cleaned/`)
+- Python
+- pandas
+- Jupyter Notebook
 
-- `dailyActivity_merged.csv` — daily steps, distance, activity minutes, calories
-- `dailyCalories_merged.csv`, `dailyIntensities_merged.csv`, `dailySteps_merged.csv` — daily breakdowns
-- `hourlyCalories_merged.csv`, `hourlyIntensities_merged.csv`, `hourlySteps_merged.csv` — hourly breakdowns
-- `minute*Narrow_merged.csv` / `minute*Wide_merged.csv` — minute-level calories, intensity, METs, steps (narrow = long format, wide = one column per minute)
-- `minuteSleep_merged.csv`, `sleepDay_merged.csv` — sleep logs
-- `heartrate_seconds_merged.csv` — second-level heart rate
-- `weightLogInfo_merged.csv` — manual/auto weight log entries
+## Data considerations
 
-## Suggested next steps
+The dataset represents a small sample of tracker users over a limited observation period. Findings are descriptive and should not be generalised to all consumers or used to infer causation.
 
-- SQL: load `data/cleaned/*.csv` into SQLite/Postgres for querying.
-- Python: use `notebooks/analysis.ipynb` for EDA with pandas/matplotlib/seaborn.
-- Dashboard: point Power BI / Tableau / Streamlit at `data/cleaned/`.
+## Author
+
+**Arpita Sharma**
